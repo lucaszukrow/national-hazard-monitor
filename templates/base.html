@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0f161d">
+  <title>{% block title %}National Hazard Monitor{% endblock %}</title>
+  <meta name="description" content="{% block description %}Official US weather warnings, fires, floods and earthquakes for any place, in plain English.{% endblock %}">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.css">
+  <link rel="stylesheet" href="/static/app.css?v={{ v }}">
+</head>
+<body class="{% block body_class %}{% endblock %}" data-token="{{ token }}" data-v="{{ v }}" data-ai="{{ '1' if ai else '' }}">
+  <header class="top">
+    <a class="brand" href="/">National <span>Hazard Monitor</span></a>
+    {% block search %}
+    <form class="search" role="search" id="search">
+      <label class="sr" for="q">Search for a US town, county, address or ZIP code</label>
+      <input id="q" type="text" inputmode="search" placeholder="Town, county, address or ZIP" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" maxlength="120">
+      <button type="submit">Search</button>
+      <ul id="suggestions" role="listbox" aria-label="Matching places" hidden></ul>
+      <p id="search-note" role="status" hidden></p>
+    </form>
+    {% endblock %}
+    <nav aria-label="Pages">
+      <a href="/" {% if request.path != '/el-nino' %}aria-current="page"{% endif %}>Map</a>
+      <a href="/el-nino" {% if request.path == '/el-nino' %}aria-current="page"{% endif %}>El Niño</a>
+    </nav>
+  </header>
+  {% block main %}{% endblock %}
+  {% block scripts %}
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.js" defer></script>
+  <script src="/static/common.js?v={{ v }}" defer></script>
+  {% endblock %}
+</body>
+</html>

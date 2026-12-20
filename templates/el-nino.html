@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}El Niño tracker: what the strongest El Niño winters did in your county{% endblock %}
+{% block description %}How this El Niño compares with 1982, 1997 and 2015, and how much rain those winters brought to every US county.{% endblock %}
+{% block body_class %}story{% endblock %}
+{% block main %}
+<main class="story-main">
+  <h1>El Niño tracker</h1>
+  <div id="status" class="lede" aria-live="polite"><p class="quiet">Loading the latest from NOAA…</p></div>
+
+  <section aria-labelledby="h-strength">
+    <h2 id="h-strength">How strong is it?</h2>
+    <p>Each line is one event. Higher means the tropical Pacific is warmer than normal. NOAA calls 2.0 or more "very strong".</p>
+    <div id="chart" class="chart"></div>
+    <details id="chart-table"><summary>Show the numbers</summary></details>
+  </section>
+
+  <section aria-labelledby="h-county">
+    <h2 id="h-county">What did the strongest El Niños do where you live?</h2>
+    <p>These are the three strongest past El Niños in NOAA's index, which starts in 1950. The map shows December to February rain and snow in each county, compared with a normal winter. Search for your county above, or tap it.</p>
+    <div class="tabs" id="views" role="group" aria-label="Choose a winter"></div>
+    <div class="county-split">
+      <div class="county-map">
+        <div id="map"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div id="county" class="county-card" aria-live="polite"><p class="quiet">No county picked yet.</p></div>
+    </div>
+    <p class="quiet">Three winters is a small sample, and they often disagree. Treat this as history, not a forecast. NOAA's forecast for this season is the last button above the map.</p>
+  </section>
+
+  <details class="about"><summary>Where this comes from</summary>
+    <p>Strength: NOAA Climate Prediction Center, Relative Oceanic Niño Index (RONI), updated monthly. Seasonal forecast: NOAA Climate Prediction Center. County rain and temperature: NOAA nClimDiv. "Normal" is the 1991 to 2020 average. Hawaii, Puerto Rico, two small Virginia cities and Valdez-Cordova, Alaska (since split in two) have no matching county record.</p>
+  </details>
+</main>
+{% endblock %}
+{% block scripts %}{{ super() }}<script src="/static/el-nino.js?v={{ v }}" defer></script>{% endblock %}

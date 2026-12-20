@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if place %}{{ place.name }}: weather alerts and hazards{% else %}National Hazard Monitor{% endif %}{% endblock %}
+{% block description %}{% if place %}Current official alerts, forecast and nearby hazards for {{ place.name }}.{% else %}Official US weather warnings, fires, floods and earthquakes for any place, in plain English.{% endif %}{% endblock %}
+{% block body_class %}map-page{% endblock %}
+{% block main %}
+<main class="split">
+  <section class="map-wrap" aria-label="Hazard map">
+    <div id="map"></div>
+    <div class="chips" id="chips" role="group" aria-label="Map layers"></div>
+    <div class="more" id="more" hidden></div>
+    <div class="legend" id="legend"></div>
+    <button class="stop-fly" id="stop-fly" hidden>Stop flyover</button>
+  </section>
+  <section class="panel" id="panel" aria-live="polite" tabindex="-1">
+    <noscript>This page needs JavaScript. For official alerts, go to <a href="https://www.weather.gov">weather.gov</a>.</noscript>
+  </section>
+</main>
+<script type="application/json" id="start-place">{{ place|tojson }}</script>
+{% endblock %}
+{% block scripts %}{{ super() }}<script src="/static/map.js?v={{ v }}" defer></script>{% endblock %}
