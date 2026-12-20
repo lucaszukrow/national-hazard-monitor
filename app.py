@@ -981,7 +981,9 @@ def api_status():
 
 @app.route("/healthz")
 def healthz():
-    return jsonify(ok=True, alerts_age_minutes=age_minutes("alerts"))
+    """Always 200 so a slow first load can't fail a deploy; "ok" says whether alerts are current."""
+    age = age_minutes("alert_list")
+    return jsonify(ok=age is not None and age <= 15, alerts_age_minutes=age)
 
 
 def page(template, **kw):
@@ -1056,15 +1058,27 @@ def security_headers(resp):
 
 
 # ─────────────────────────────────────────────
-# START — runs when gunicorn imports the module. Tests set NO_BACKGROUND=1.
+# START — the refresh loop begins on the first request. Tests set NO_BACKGROUND=1.
 # ─────────────────────────────────────────────
 for _name, _what in (("MAPBOX_TOKEN", "the map won't load"), ("FIRMS_KEY", "no satellite heat spots"),
                      ("AIRNOW_KEY", "no air quality layer"), ("GROQ_API_KEY", "no AI summaries")):
     if not _env(_name):
         print(f"  {_name} is not set: {_what}")
 
-if not _env("NO_BACKGROUND"):
-    threading.Thread(target=background_loop, daemon=True).start()
+_loop_pid, _loop_lock = None, threading.Lock()
+
+
+@app.before_request
+def start_background():
+    """Start refreshing in the process that serves requests, on its first request.
+    Starting at import broke under gunicorn --preload: the thread stayed in the parent,
+    and the forked worker served an empty store forever."""
+    global _loop_pid
+    if _loop_pid != os.getpid() and not _env("NO_BACKGROUND"):
+        with _loop_lock:
+            if _loop_pid != os.getpid():
+                _loop_pid = os.getpid()
+                threading.Thread(target=background_loop, daemon=True).start()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(_env("PORT", "8050")))
