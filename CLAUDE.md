@@ -22,7 +22,7 @@ Keep **one worker**: data lives in that process's memory. Use threads, not geven
 | `GROQ_API_KEY` | No AI summary button |
 | `GROQ_MODEL` | Optional. Tried before the built-in models |
 | `SENDGRID_API_KEY`, `ALERT_EMAIL` | No warning emails to the owner |
-| `NO_BACKGROUND=1` | Tests only: import the app without starting the refresh loop |
+| `NO_BACKGROUND=1` | Tests only: never start the refresh loop |
 
 ---
 
@@ -48,7 +48,7 @@ Keep **one worker**: data lives in that process's memory. Use threads, not geven
 
 ### Data flow
 
-1. `background_loop` refreshes each entry in `FEEDS` on its own schedule (3 minutes to 12 hours).
+1. `background_loop` starts on the first request (`start_background`) and refreshes each entry in `FEEDS` on its own schedule (3 minutes to 12 hours).
 2. `put()` stores data plus its serialized JSON in `store`. `/api/feed/<name>` serves those bytes with an ETag.
 3. `/api/place` asks weather.gov live for the exact point, or uses the alert list by county code for whole counties.
 
@@ -78,6 +78,7 @@ Keep **one worker**: data lives in that process's memory. Use threads, not geven
 - **Outside text** goes in with `el()` (textContent), never `innerHTML`.
 - **Addresses and "where I am"** must not go in the page URL.
 - **No gevent.** It froze the whole server once (Dec 2026): code waited on a lock gevent couldn't switch away from, so every request hung. Plain threads only block the one request.
+- **Don't start threads at import.** On Render, gunicorn preloaded the app in its parent process, so the refresh thread stayed there and the worker answered 503 forever (Dec 2026). `start_background` starts the loop in whichever process serves the request, checked by pid.
 - **Wildfires** are kept only if found or reported on (ICS-209) in the last 14 days. Old small fires stay "open" in WFIGS for months.
 - **Alert `ends` vs `expires`:** `expires` is when the notice lapses, not when the hazard ends. Never show it as an end time.
 - County codes: shapes use pre-2022 codes. `FIPS_ALIAS` maps the newer ones.
